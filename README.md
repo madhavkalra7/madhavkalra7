@@ -1,17 +1,19 @@
 <a href="https://madhav-s-portfolio-one.vercel.app">
   <picture>
+    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/banner-mobile.svg#still">
     <source media="(prefers-reduced-motion: reduce)" srcset="./assets/banner.svg#still">
+    <source media="(max-width: 600px)" srcset="./assets/banner-mobile.svg">
     <img width="100%" src="./assets/banner.svg" alt="Madhav Kalra — Full-stack developer building AI products">
   </picture>
 </a>
 
 <p align="center">
-  <a href="https://madhav-s-portfolio-one.vercel.app"><strong>Portfolio</strong></a> &nbsp; · &nbsp;
-  <a href="https://linkedin.com/in/madhav-kalra"><strong>LinkedIn</strong></a> &nbsp; · &nbsp;
-  <a href="https://twitter.com/madhavkalra_"><strong>X</strong></a>
+  <a href="https://madhav-s-portfolio-one.vercel.app"><img src="./assets/portfolio.svg" height="32" alt="Portfolio"></a>
+  <a href="https://linkedin.com/in/madhav-kalra"><img src="./assets/linkedin.svg" height="32" alt="LinkedIn"></a>
+  <a href="https://twitter.com/madhavkalra_"><img src="./assets/x.svg" height="32" alt="X"></a>
 </p>
 
-I’m Madhav, a full-stack developer and CSE student. I build AI products: an agent that writes and runs websites, a RAG assistant for forensic evidence, and real-time multiplayer games. I work mostly in TypeScript and Python.
+I’m Madhav, a computer science student working mostly in TypeScript and Python. I built Genetix to turn prompts into working websites and EvidenceAI to answer questions about case files. I also built Card Casino so friends can play Indian card games together over voice chat.
 
 <a href="https://github.com/madhavkalra7?tab=overview">
   <picture>
@@ -22,7 +24,7 @@ I’m Madhav, a full-stack developer and CSE student. I build AI products: an ag
   </picture>
 </a>
 
-## Projects
+## Selected projects
 
 <a href="https://github.com/madhavkalra7/Genetix---AI-Website-Builder">
   <picture>
