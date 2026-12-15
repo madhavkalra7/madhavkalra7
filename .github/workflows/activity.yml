@@ -1,0 +1,31 @@
+name: Refresh contribution heatmap
+
+on:
+  schedule:
+    - cron: '30 18 * * *' # midnight IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-activity
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render contributions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/activity.py
+      - name: Commit if changed
+        run: |
+          git add assets/activity.svg assets/activity-mobile.svg
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh contribution heatmap'
+          git push

@@ -1,24 +1,60 @@
-# 💫 About Me:
-Future AI Innovator | Eager CSE student specializing in AI & building the future | Full Stack Web Developer | Data Science<br><br>Curiosity drives my journey into the world of AI. I'm fascinated by its potential to tackle real-world challenges and spark positive change. Join me on my quest to unlock its possibilities!<br>Where code meets creativity, you'll find me. Combining technical prowess with a playful spirit, I build solutions that are both insightful and engaging.<br><br>Aspiring AI engineer with a relentless drive to learn and build. My dedication to innovation fuels my passion for crafting intelligent solutions that make a difference.<br>Code enthusiast with a knack for problem-solving. I turn data into insights and challenges into opportunities, always pushing the boundaries of what's possible.<br><br>I'm an AI apprentice, eager to learn from the best and contribute my unique perspective. With every line of code, I strive to grow as an engineer and make a positive impact on the world.<br>Open-minded and collaborative, I believe in the power of learning together. Let's explore the frontiers of AI, share ideas, and build a brighter future, one innovative solution at a time<br><br>Fun Fact- i created Ai in my previous life :)
+<a href="https://madhav-s-portfolio-one.vercel.app">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/banner.svg#still">
+    <img width="100%" src="./assets/banner.svg" alt="Madhav Kalra — Full-stack developer building AI products">
+  </picture>
+</a>
 
+<p align="center">
+  <a href="https://madhav-s-portfolio-one.vercel.app"><strong>Portfolio</strong></a> &nbsp; · &nbsp;
+  <a href="https://linkedin.com/in/madhav-kalra"><strong>LinkedIn</strong></a> &nbsp; · &nbsp;
+  <a href="https://twitter.com/madhavkalra_"><strong>X</strong></a>
+</p>
 
-## 🌐 Socials:
-[![Discord](https://img.shields.io/badge/Discord-%237289DA.svg?logo=discord&logoColor=white)](https://discord.gg/https://discord.com/invite/zXjWWTAQ) [![Instagram](https://img.shields.io/badge/Instagram-%23E4405F.svg?logo=Instagram&logoColor=white)](https://instagram.com/madhavkalra._) [![LinkedIn](https://img.shields.io/badge/LinkedIn-%230077B5.svg?logo=linkedin&logoColor=white)](https://linkedin.com/in/madhav-kalra) [![Twitch](https://img.shields.io/badge/Twitch-%239146FF.svg?logo=Twitch&logoColor=white)](https://twitch.tv/MK100786) [![Twitter](https://img.shields.io/badge/Twitter-%231DA1F2.svg?logo=Twitter&logoColor=white)](https://twitter.com/madhavkalra_) [![YouTube](https://img.shields.io/badge/YouTube-%23FF0000.svg?logo=YouTube&logoColor=white)](https://youtube.com/@www.youtube.com/@haraaminoobs1040) 
+I’m Madhav, a full-stack developer and CSE student. I build AI products: an agent that writes and runs websites, a RAG assistant for forensic evidence, and real-time multiplayer games. I work mostly in TypeScript and Python.
 
-# 💻 Tech Stack:
-![C](https://img.shields.io/badge/c-%2300599C.svg?style=for-the-badge&logo=c&logoColor=white) ![C++](https://img.shields.io/badge/c++-%2300599C.svg?style=for-the-badge&logo=c%2B%2B&logoColor=white) ![JavaScript](https://img.shields.io/badge/javascript-%23323330.svg?style=for-the-badge&logo=javascript&logoColor=%23F7DF1E) ![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54) ![HTML5](https://img.shields.io/badge/html5-%23E34F26.svg?style=for-the-badge&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/css3-%231572B6.svg?style=for-the-badge&logo=css3&logoColor=white) ![Google Cloud](https://img.shields.io/badge/GoogleCloud-%234285F4.svg?style=for-the-badge&logo=google-cloud&logoColor=white) ![Firebase](https://img.shields.io/badge/firebase-%23039BE5.svg?style=for-the-badge&logo=firebase) ![GithubPages](https://img.shields.io/badge/github%20pages-121013?style=for-the-badge&logo=github&logoColor=white) ![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB) ![NodeJS](https://img.shields.io/badge/node.js-6DA55F?style=for-the-badge&logo=node.js&logoColor=white) ![Flutter](https://img.shields.io/badge/Flutter-%2302569B.svg?style=for-the-badge&logo=Flutter&logoColor=white) ![MySQL](https://img.shields.io/badge/mysql-%2300000f.svg?style=for-the-badge&logo=mysql&logoColor=white) ![Adobe](https://img.shields.io/badge/adobe-%23FF0000.svg?style=for-the-badge&logo=adobe&logoColor=white) ![Canva](https://img.shields.io/badge/Canva-%2300C4CC.svg?style=for-the-badge&logo=Canva&logoColor=white) ![Pandas](https://img.shields.io/badge/pandas-%23150458.svg?style=for-the-badge&logo=pandas&logoColor=white) ![NumPy](https://img.shields.io/badge/numpy-%23013243.svg?style=for-the-badge&logo=numpy&logoColor=white) ![Matplotlib](https://img.shields.io/badge/Matplotlib-%23ffffff.svg?style=for-the-badge&logo=Matplotlib&logoColor=black)
-# 📊 GitHub Stats:
-![](https://github-readme-stats.vercel.app/api?username=madhavkalra7&theme=algolia&hide_border=false&include_all_commits=false&count_private=false)<br/>
-![](https://github-readme-streak-stats.herokuapp.com/?user=madhavkalra7&theme=algolia&hide_border=false)<br/>
-![](https://github-readme-stats.vercel.app/api/top-langs/?username=madhavkalra7&theme=algolia&hide_border=false&include_all_commits=false&count_private=false&layout=compact)
+<a href="https://github.com/madhavkalra7?tab=overview">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/activity-mobile.svg#still">
+    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/activity.svg#still">
+    <source media="(max-width: 600px)" srcset="./assets/activity-mobile.svg">
+    <img width="100%" src="./assets/activity.svg" alt="GitHub contributions over the last year, with active days, current streak and longest streak in that period. White outlines mark the current streak.">
+  </picture>
+</a>
 
-### ✍️ Random Dev Quote
-![](https://quotes-github-readme.vercel.app/api?type=horizontal&theme=radical)
+## Selected missions
 
-### 😂 Random Dev Meme
-<img src='https://randommeme-five.vercel.app/' style="height: 400px;"/>
+<a href="https://github.com/madhavkalra7/Genetix---AI-Website-Builder">
+  <picture>
+    <source media="(max-width: 600px)" srcset="./assets/projects/genetix-mobile.png">
+    <img width="100%" src="./assets/projects/genetix.png" alt="Genetix — Describe a website in plain English. Genetix writes the code, runs it in a cloud sandbox and shows a live preview you refine by chatting. Next.js, tRPC, E2B. View repository.">
+  </picture>
+</a>
 
----
-[![](https://visitcount.itsvg.in/api?id=madhavkalra7&icon=2&color=1)](https://visitcount.itsvg.in)
+<a href="https://github.com/madhavkalra7/Evidence-AI">
+  <picture>
+    <source media="(max-width: 600px)" srcset="./assets/projects/evidence-mobile.png">
+    <img width="100%" src="./assets/projects/evidence.png" alt="EvidenceAI — Upload incident reports and crime-scene photos, then ask questions. Every answer is grounded in the case evidence. Python, ChromaDB, Groq. View repository.">
+  </picture>
+</a>
 
-<!-- Proudly created with GPRM ( https://gprm.itsvg.in ) -->
+<a href="https://card-casino-nu.vercel.app">
+  <picture>
+    <source media="(max-width: 600px)" srcset="./assets/projects/casino-mobile.png">
+    <img width="100%" src="./assets/projects/casino.png" alt="Card Casino — Traditional Indian 52-card games like Dukki Bazaar, played live with friends. Private tables, voice chat, rankings and an Android app. Next.js, Socket.IO, WebRTC. Play it live.">
+  </picture>
+</a>
+
+<a href="https://github.com/kunal-arora-1411/civic-pulse">
+  <picture>
+    <source media="(max-width: 600px)" srcset="./assets/projects/civicpulse-mobile.png">
+    <img width="100%" src="./assets/projects/civicpulse.png" alt="CivicPulse — Citizens photograph a street problem and the city gets a prioritised work queue. I built the typed API client and the live API tests. FastAPI, PostGIS, Next.js. View repository.">
+  </picture>
+</a>
+
+## My arsenal
+
+<picture>
+  <source media="(max-width: 600px)" srcset="./assets/projects/tools-mobile.png">
+  <img width="100%" src="./assets/projects/tools.png" alt="Python, TypeScript, JavaScript, C++, React, Next.js, Node.js, FastAPI, Tailwind CSS, PostgreSQL, MongoDB, LangChain">
+</picture>
