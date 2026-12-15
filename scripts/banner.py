@@ -75,7 +75,7 @@ style = """<style>
 .cloud{animation:drift 24s ease-in-out alternate infinite}
 .train{animation:pass 18s linear -10s infinite}
 .meteor{animation:fall 9s linear infinite}
-.cursor{animation:flicker 1.3s steps(2) infinite}}
+}
 #still:target *{animation:none!important}
 </style>"""
 
@@ -91,9 +91,7 @@ def render(mobile):
 <clipPath id="frame"><rect width="{width}" height="{height}" rx="18"/></clipPath>
 <g clip-path="url(#frame)"><g transform="{offset}">"""
     label = f"""</g>{overlay}
-<g transform="translate({44 if mobile else 64} {59 if mobile else 122})" font-family="Arial, sans-serif">
-<text font-family="Consolas, monospace" font-size="23" fill="#ffc897">$ whoami</text>
-<rect class="cursor" x="122" y="-18" width="11" height="22" fill="#ffc897"/>
+<g transform="translate({44 if mobile else 64} {31 if mobile else 106})" font-family="Arial, sans-serif">
 <text y="87" fill="#fff" font-weight="700" font-size="82" letter-spacing="-3">Madhav Kalra</text>
 <text y="138" font-size="29" fill="#c9d4f1">Full-stack developer building AI products</text>
 </g></g></svg>"""
