@@ -1,7 +1,5 @@
 """Render the last year of GitHub contributions as two SVGs (desktop + mobile).
 
-A snake slithers through the calendar eating your contributions, and a glossy
-shine passes over the card like a laminated finish.
 Needs the `gh` CLI with a token (GH_TOKEN in Actions). Run: python scripts/activity.py
 """
 import json
@@ -13,8 +11,9 @@ from pathlib import Path
 LOGIN = os.getenv('GITHUB_REPOSITORY_OWNER', 'madhavkalra7')
 QUERY = '''query($login:String!){user(login:$login){contributionsCollection{contributionCalendar{
 totalContributions weeks{contributionDays{date contributionCount}}}}}}'''
-LEVELS = ('#1b1f26', '#3d444d', '#6e7681', '#b7bfc8', '#f6f8fa')
-ACCENT = '#f0b58c'  # warm skin tone, the one colour from the profile picture
+LEVELS = ('#282828', '#666666', '#999999', '#c6c6c6', '#ffffff')
+# OFL font outlines from ParampreetSingh23/ParampreetSingh23/scripts (see FONT-LICENSE.txt).
+FONTS = json.loads(Path(__file__).with_name('lettering.json').read_text(encoding='utf8'))
 MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
 ASSETS = Path(__file__).resolve().parent.parent / 'assets'
 STEP = 0.075     # seconds the snake spends per cell
@@ -33,15 +32,6 @@ def fetch():
     return days
 
 
-def level(n, peak):
-    if n == 0:
-        return 0
-    for i, cut in enumerate((.15, .35, .6), start=1):
-        if n <= max(1, peak * cut):
-            return i
-    return 4
-
-
 def streaks(counts):
     run = best = 0
     for n in (counts if counts[-1] else counts[:-1]):  # no contribution yet today keeps the streak
@@ -50,146 +40,160 @@ def streaks(counts):
     return run, best
 
 
-def blocks(days, layout):
-    """Split days into calendar blocks: [(x0, y0, [slot or None ...])], each block in whole weeks."""
-    pad = (days[0][0].weekday() + 1) % 7
-    slots = [None] * pad + list(enumerate(days))
-    slots += [None] * (-len(slots) % 7)
-    if len(layout) == 1:
-        return [(layout[0][0], layout[0][1], slots)]
-    cut = (len(slots) // 7 // 2) * 7
-    return [(layout[0][0], layout[0][1], slots[:cut]), (layout[1][0], layout[1][1], slots[cut:])]
+# Pixel art on an eight by eight grid.
+ICONS = [
+    '...##.../..#..#../..#..#../###..###/..#..#../..#..#../...##...',
+    '.#....#./########/#......#/#.##.#.#/#......#/#.##...#/########',
+    '...#..../...##.../..###.#./#.#####./####.##./###..##./.##.#.#./..###...',
+    '..####../########/#.####.#/##.##.##/.######./...##.../...##.../..####..',
+    '....##../...#..../..####../.######./.#.####./.######./..####..',
+]
 
 
-def render(days, mobile):
+def icon(x, y, i, size=6):
+    pixels = ''.join(f'M{c} {r}h1v1h-1Z' for r, row in enumerate(ICONS[i].split('/'))
+                     for c, pixel in enumerate(row) if pixel == '#')
+    colour = ['white', '#e5e5e5', '#aaa', '#e5e5e5', '#eee'][i]
+    if i == 1:
+        return f'<path transform="translate({x} {y})" fill="#e5e5e5" fill-rule="evenodd" d="M0 6h9V0h6v6h18V0h6v6h9v36H0ZM5 16v21h38V16ZM10 21h6v5h-6ZM21 21h6v5h-6ZM32 21h6v5h-6ZM10 29h6v5h-6ZM21 29h6v5h-6Z"/>'
+    if i == 2:
+        return f'<g transform="translate({x+5} {y})"><path fill="#aaa" d="M0 18h5v5h5V12h5V0h6v5h5v8h6v9h3v-5h4v20h-6v5h-6V28h-6v-6h-5v6h-5v13H5v-7H0Z"/><path fill="white" d="M11 45v-9h5v-6h6v6h5v9Z"/></g>'
+    if i == 3:
+        return f'<path transform="translate({x} {y})" fill="#e5e5e5" fill-rule="evenodd" d="M10 1h28v5h10v16h-6v5H32v5h-5v7h10v5H11v-5h10v-7h-5v-5H6v-5H0V6h10ZM5 11v7h5v4h4v-6h-4v-5ZM43 11h-5v5h-4v6h4v-4h5ZM16 6v13h5V6Z"/>'
+    return f'<path transform="translate({x} {y}) scale({size})" fill="{colour}" d="{pixels}"/>'
+
+
+def render(days, mobile=False):
     counts = [n for _, n in days]
-    total, active = sum(counts), sum(1 for n in counts if n)
     current, best = streaks(counts)
-    peak = sorted(counts)[int(len(counts) * .97)] or 1
-    streak_from = len(days) - current - (0 if counts[-1] else 1)
-    cell, gap = (17, 4) if mobile else (16, 4)
-    pitch = cell + gap
-    w, h = (646, 640) if mobile else (1200, 400)
-    layout = [(44, 262), (44, 450)] if mobile else [(64, 178)]
+    active = sum(n > 0 for n in counts)
+    start, end = days[0][0], days[-1][0]
+    w, h = (646, 734) if mobile else (1200, 392)
+    grid_x, grid_y = (78, 258) if mobile else (106, 168)
+    offset = (start.weekday()+1) % 7
+    weeks = (offset + len(days) + 6)//7
+    columns = (weeks+1)//2 if mobile else weeks
+    pitch = 20 if mobile else 1048/weeks
+    steps = weeks*7-1
+    duration = steps*STEP/TRAVEL
+    shapes, css, defs = [], [], {}
+    add = shapes.append
 
-    parts, keyframes, path = [], [], []
-    order = 0
-    cells = []
-    for bx, by, slots in blocks(days, layout):
-        first = True
-        cols = len(slots) // 7
-        prev_month = None
-        for c in range(cols):
-            col_days = [s for s in slots[c * 7:(c + 1) * 7] if s]
-            if col_days:
-                m = col_days[0][1][0].month
-                if m != prev_month and (prev_month is not None or col_days[0][1][0].day <= 7):
-                    parts.append(f'<text x="{bx + c * pitch}" y="{by - 12}" class="mon">{MONTHS[m - 1]}</text>')
-                prev_month = m
-            rows = range(7) if c % 2 == 0 else range(6, -1, -1)
-            for r in rows:
-                x, y = bx + c * pitch, by + r * pitch
-                path.append(('M' if first else 'L', x + cell / 2, y + cell / 2))
-                first = False
-                cells.append((order, slots[c * 7 + r], x, y))
-                order += 1
-    path_d = ' '.join(f'{cmd}{x:.1f} {y:.1f}' for cmd, x, y in path)
-    n_steps = order - 1
-    travel_time = n_steps * STEP
-    loop = travel_time / TRAVEL
+    def text(x, y, value, size=19, colour='#ccc', bold=False):
+        font = FONTS['outfit' if bold else 'dm-sans']
+        pen = 0
+        glyphs = []
+        for char in str(value):
+            advance, path = font[char]
+            key = f'g{int(bold)}_{ord(char)}'
+            if path:
+                defs[key] = f'<path id="{key}" d="{path}"/>'
+                glyphs.append(f'<use xlink:href="#{key}" x="{pen}"/>')
+            pen += advance
+        add(f'<g transform="translate({x} {y}) scale({size/1000})" fill="{colour}">{"".join(glyphs)}</g>')
+        return pen*size/1000
 
-    for k, slot, x, y in cells:
-        if slot is None:
+    add(f"""<rect width="{w}" height="{h}" fill="url(#bg)" rx="5"/>
+<path fill="url(#dots)" d="M{w-174} 0h174v110Z M0 {h-62}v62h142Z"/>
+<rect x="2" y="2" width="{w-4}" height="{h-4}" rx="4" stroke="#777" stroke-width="2" fill="none"/>""")
+    for y in (grid_y-47, h-(128 if mobile else 70)):
+        add(f'<path stroke="#494949" d="M43 {y}H{w-43}"/>')
+    for x in ([323] if mobile else [293,573,864]):
+        add(f'<path stroke="#494949" d="M{x} 32v61{"m0 28v61" if mobile else ""}"/>')
+
+    labels = ['Contributions','Active days','Current streak','Longest streak']
+    for i, n in enumerate([sum(counts),active,current,best]):
+        x = 45+308*(i%2) if mobile else [59,340,617,910][i]
+        y = 64 + (i//2*89 if mobile else 0)
+        add(icon(x,y-24,i))
+        length = text(x+69,y,f'{n:,}',44,'white',True)
+        if i >= 2:
+            text(x+78+length,y-1,'day' if n==1 else 'days',20,'#dedede')
+        text(x+70,y+28,labels[i],20,'#dedede')
+
+    route, bites = [], []
+    for col in range(weeks):
+        panel, local = divmod(col,columns)
+        x = grid_x + round(local*pitch)
+        top = grid_y + panel*198
+        if local == 0:
+            for row, label in zip([1,3,5],['Mon','Wed','Fri']):
+                text(x-57,top+20*row+13,label)
+        for row in (range(7) if col%2==0 else reversed(range(7))):
+            y = top + 20*row
+            cmd = 'M' if not local and len(route)%7==0 else 'L'
+            step = len(route)
+            route.append(f'{cmd}{x+8} {y+8}')
+            idx = col*7+row-offset
+            if not 0 <= idx < len(days):
+                continue
+            day, n = days[idx]
+            if day.day==1 and local < columns-1:
+                text(x,top-15,MONTHS[day.month-1])
+            box = f'<rect x="{x}" y="{y}" width="16" height="16" rx="3"'
+            add(f'{box} fill="{LEVELS[0]}"/>')
+            if not n:
+                continue
+            # SVG motion is based on distance. Exclude the jump between mobile panels.
+            t = 100*TRAVEL*(step-panel)/(steps-int(mobile))
+            bites.append(t)
+            css.append(f'@keyframes eat{idx}{{0%,{t:.3f}%{{opacity:1}}{t+.2:.3f}%,97%{{opacity:0}}}}')
+            colour = LEVELS[sum(n>=limit for limit in (1,2,4,8))]
+            outline = ' stroke="white" stroke-width="2" stroke-dasharray="4 2"' if idx>=len(days)-current-int(not counts[-1]) else ''
+            add(f'{box} fill="{colour}"{outline} class="play" style="animation-name:eat{idx}"><title>{day} · {n}</title></rect>')
+
+    def stamp(d):
+        return f'{d.day} {MONTHS[d.month-1]} {d.year}'
+
+    text(45,653 if mobile else 362,f'{stamp(start)} – {stamp(end)}')
+    for j,label in enumerate(['0','1','2–3','4–7','8+']):
+        x = 60+118*j if mobile else 741+87*j
+        add(f'<rect x="{x}" y="{h-44}" width="16" height="16" rx="3" fill="{LEVELS[j]}"/>')
+        text(x+25,h-30,label)
+
+    add('<g class="motion">')
+    sx, sy = (541,653) if mobile else (576,362)
+    add(icon(sx-82,sy-26,4,4.5))
+    text(sx,sy,f'/ {active}',20)
+    times = [0,*bites,100]
+    for score,(a,b) in enumerate(zip(times,times[1:])):
+        if b<=a:
             continue
-        i, (d, n) = slot
-        lv = level(n, peak)
-        attrs = ''
-        if lv:
-            p = TRAVEL * k / n_steps * 100
-            keyframes.append(f'@keyframes e{k}{{0%,{p:.2f}%{{opacity:1}}{p + .4:.2f}%,97%{{opacity:.1}}100%{{opacity:1}}}}')
-            attrs = f' class="food" style="animation-name:e{k}"'
-        if current and i >= streak_from and n:
-            attrs += f' stroke="{ACCENT}" stroke-width="1.6"'
-        parts.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="3.5" fill="{LEVELS[lv]}"{attrs}/>')
-
-    # Snake: a head and a tapering body, each segment a phase-shifted copy of the same motion.
-    snake = []
-    seg_dt = STEP * .4
-    for j in range(16, -1, -1):
-        r = 7.4 if j == 0 else 6.8 - j * .25
-        opacity = 1 if j == 0 else 1 - j * .035
-        begin = 0 if j == 0 else -(loop - j * seg_dt)
-        rot = ' rotate="auto"' if j == 0 else ''
-        motion = (f'<animateMotion{rot} dur="{loop:.2f}s" begin="{begin:.2f}s" repeatCount="indefinite" calcMode="linear" '
-                  f'keyPoints="0;1;1" keyTimes="0;{TRAVEL};1" path="{path_d}"/>')
-        if j == 0:
-            snake.append(f'<g><circle r="{r}" fill="{ACCENT}"/><circle cx="2.5" cy="-2.5" r="1.6" fill="#0d1117"/>'
-                         f'<circle cx="2.5" cy="2.5" r="1.6" fill="#0d1117"/>{motion}</g>')
-        else:
-            snake.append(f'<circle r="{r:.1f}" fill="{ACCENT}" opacity="{opacity:.2f}">{motion}</circle>')
-
-    desc = (f'{days[0][0]} to {days[-1][0]}. {total:,} contributions on {active} days. '
-            f'Current streak: {current} days. Longest in this period: {best} days.')
-    head = f'''<svg id="still" xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-labelledby="title desc">
+        css.append(f'@keyframes point{score}{{0%,100%{{opacity:0}}{a:.3f}%{{opacity:1}}{b:.3f}%{{opacity:0}}}}')
+        add(f'<g class="play" style="animation-name:point{score};animation-timing-function:steps(1)">')
+        text(sx-10-15*len(str(score)),sy,str(score),23,'white',True)
+        add('</g>')
+    defs['route'] = f'<path id="route" d="{" ".join(route)}"/>'
+    for j in reversed(range(9)):
+        colour = 255-j*17
+        radius = 11 if not j else 9-j*.45
+        add(f'<g><rect x="{-radius}" y="{-radius}" width="{radius*2}" height="{radius*2}" rx="6" stroke="#080808" stroke-width="1.5" fill="rgb({colour},{colour},{colour})"/>')
+        if not j:
+            add('<circle cx="4" cy="-4" r="2"/><circle cx="4" cy="4" r="2"/>')
+        add(f'<animateMotion rotate="auto" dur="{duration:.4f}s" begin="{j*STEP*.82-duration:.4f}s" repeatCount="indefinite" calcMode="linear" keyTimes="0;{TRAVEL};1" keyPoints="0;1;1"><mpath xlink:href="#route"/></animateMotion></g>')
+    add('</g>')
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" id="still" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-labelledby="title desc">
 <title id="title">GitHub activity over the last year</title>
-<desc id="desc">{desc} A snake moves through the calendar eating contributions.</desc>
+<desc id="desc">{start} to {end}. {sum(counts):,} contributions on {active} days. Current streak: {current} days. Longest streak: {best} days. One point per active day.</desc>
 <defs>
-<clipPath id="frame"><rect width="{w}" height="{h}" rx="18"/></clipPath>
-<linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0a0c10"/><stop offset=".6" stop-color="#11151b"/><stop offset="1" stop-color="#1b2027"/></linearGradient>
-<linearGradient id="gloss" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".09"/><stop offset=".5" stop-color="#fff" stop-opacity=".2"/><stop offset=".55" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="topgloss" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".07"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="bg" x2="1" y2=".35"><stop stop-color="#080808"/><stop offset="1" stop-color="#161616"/></linearGradient>
+<pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><circle cx="2" cy="2" r="1" fill="#555"/></pattern>
+{''.join(defs.values())}
 </defs>
 <style>
-text{{font-family:'Segoe UI',Inter,-apple-system,Helvetica,Arial,sans-serif;fill:#c9d1d9}}
-.num{{font-size:36px;font-weight:700;fill:#f6f8fa;letter-spacing:-.5px}}
-.lbl{{font-size:15px;fill:#8b949e}}
-.mon{{font-family:ui-monospace,Consolas,'Liberation Mono',monospace;font-size:13px;fill:#6e7681}}
-@keyframes shine{{0%{{transform:translateX(-400px) skewX(-20deg)}} 40%,100%{{transform:translateX({w + 300}px) skewX(-20deg)}}}}
-{''.join(keyframes)}
-@media (prefers-reduced-motion:no-preference){{
-.food{{animation-duration:{loop:.2f}s;animation-timing-function:linear;animation-iteration-count:infinite}}
-.shine{{animation:shine 6s ease-in-out infinite}}
-}}
-@media (prefers-reduced-motion:reduce){{.snake,.shine{{display:none}}}}
-#still:target .snake,#still:target .shine{{display:none}}
-#still:target *{{animation:none !important}}
+{''.join(css)}
+.play{{animation:{duration:.4f}s linear infinite}}
+@media (prefers-reduced-motion:reduce){{.play{{animation:none!important}}.motion{{display:none}}}}
+#still:target .play{{animation:none!important}}
+#still:target .motion{{display:none}}
 </style>
-<g clip-path="url(#frame)">
-<rect width="{w}" height="{h}" fill="url(#bg)"/>'''
-
-    stats = [(f'{total:,}', 'Contributions'), (str(active), 'Active days'),
-             (str(current), 'Current streak'), (str(best), 'Longest streak')]
-    top = []
-    if not mobile:
-        for i, (num, lbl) in enumerate(stats):
-            x = 64 + i * 280
-            top.append(f'<text x="{x}" y="78" class="num">{num}</text><text x="{x + 1}" y="104" class="lbl">{lbl}</text>')
-            if i:
-                top.append(f'<path d="M{x - 34} 52v56" stroke="#fff" stroke-opacity=".08"/>')
-        top.append('<path d="M40 138h1120" stroke="#fff" stroke-opacity=".07"/>')
-        legend_y = 352
-    else:
-        for i, (num, lbl) in enumerate(stats):
-            x, y = 44 + (i % 2) * 300, 72 + (i // 2) * 84
-            top.append(f'<text x="{x}" y="{y}" class="num">{num}</text><text x="{x + 1}" y="{y + 26}" class="lbl">{lbl}</text>')
-        top.append('<path d="M32 214h582" stroke="#fff" stroke-opacity=".07"/>')
-        legend_y = 600
-    lx = w - 44 - (42 + 5 * 18 + 40)
-    legend = [f'<text x="{lx}" y="{legend_y + 11}" class="mon">Less</text>']
-    legend += [f'<rect x="{lx + 42 + i * 18}" y="{legend_y}" width="13" height="13" rx="3" fill="{c}"/>' for i, c in enumerate(LEVELS)]
-    legend.append(f'<text x="{lx + 42 + 5 * 18 + 6}" y="{legend_y + 11}" class="mon">More</text>')
-
-    tail = [f'<g class="snake">{"".join(snake)}</g>',
-            f'<rect width="{w}" height="{h}" fill="url(#topgloss)"/>',
-            f'<rect class="shine" x="0" y="-40" width="240" height="{h + 80}" fill="url(#gloss)" transform="translate(-400 0) skewX(-20)"/>',
-            '</g>',
-            f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="18" fill="none" stroke="#fff" stroke-opacity=".12"/>',
-            '</svg>']
-    return '\n'.join([head, *top, *parts, *legend, *tail])
+{chr(10).join(shapes)}
+</svg>
+"""
 
 
 if __name__ == '__main__':
     days = fetch()
-    (ASSETS / 'activity.svg').write_text(render(days, False), encoding='utf-8')
-    (ASSETS / 'activity-mobile.svg').write_text(render(days, True), encoding='utf-8')
-    print('ok', sum(n for _, n in days), 'contributions')
+    for mobile, name in enumerate(('activity.svg','activity-mobile.svg')):
+        (ASSETS/name).write_text(render(days, bool(mobile)), encoding='utf8')
+    print(sum(n for _,n in days), 'contributions')
