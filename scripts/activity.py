@@ -1,19 +1,24 @@
 """Render the last year of GitHub contributions as two SVGs (desktop + mobile).
 
+A snake slithers through the calendar eating your contributions, and a glossy
+shine passes over the card like a laminated finish.
 Needs the `gh` CLI with a token (GH_TOKEN in Actions). Run: python scripts/activity.py
 """
 import json
 import os
 import subprocess
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 
 LOGIN = os.getenv('GITHUB_REPOSITORY_OWNER', 'madhavkalra7')
 QUERY = '''query($login:String!){user(login:$login){contributionsCollection{contributionCalendar{
 totalContributions weeks{contributionDays{date contributionCount}}}}}}'''
-LEVELS = ('#2a1418', '#7f1d1d', '#dc2626', '#f97316', '#facc15')
+LEVELS = ('#1b1f26', '#3d444d', '#6e7681', '#b7bfc8', '#f6f8fa')
+ACCENT = '#f0b58c'  # warm skin tone, the one colour from the profile picture
 MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
 ASSETS = Path(__file__).resolve().parent.parent / 'assets'
+STEP = 0.075     # seconds the snake spends per cell
+TRAVEL = 0.9     # share of the loop spent moving; the rest is a pause before the board resets
 
 
 def fetch():
@@ -38,59 +43,22 @@ def level(n, peak):
 
 
 def streaks(counts):
-    # Today not having a contribution yet doesn't break the streak.
     run = best = 0
-    for n in (counts if counts[-1] else counts[:-1]):
+    for n in (counts if counts[-1] else counts[:-1]):  # no contribution yet today keeps the streak
         run = run + 1 if n else 0
         best = max(best, run)
     return run, best
 
 
-# Small original pixel icons, 40x40.
-ICONS = {
-    'commit': '<circle cx="20" cy="20" r="9" fill="none" stroke="#facc15" stroke-width="5"/><rect y="17" width="9" height="6" fill="#facc15"/><rect x="31" y="17" width="9" height="6" fill="#facc15"/>',
-    'days': '<rect x="2" y="6" width="36" height="32" rx="4" fill="#f87171"/><rect x="2" y="6" width="36" height="9" rx="4" fill="#dc2626"/><rect x="9" y="1" width="5" height="10" rx="2" fill="#fecaca"/><rect x="26" y="1" width="5" height="10" rx="2" fill="#fecaca"/><path fill="#450a0a" d="M9 20h6v5H9zm8 0h6v5h-6zm8 0h6v5h-6zM9 28h6v5H9zm8 0h6v5h-6z"/>',
-    'fire': '<g class="flame"><path fill="#f97316" d="M20 2c3 7 12 12 12 22a12 12 0 0 1-24 0c0-6 3-9 5-12 1 4 3 6 5 6-1-6 0-11 2-16Z"/><path fill="#fde047" d="M20 20c2 3 6 5 6 9a6 6 0 0 1-12 0c0-3 3-5 6-9Z"/></g>',
-    'trophy': '<path fill="#fcd34d" d="M10 3h20v4h7v6c0 6-4 9-9 9-1 3-3 5-5 6v4h6v5H11v-5h6v-4c-2-1-4-3-5-6-5 0-9-3-9-9V7h7Zm-3 9c0 3 2 5 4 5V9H7Zm26 0v-3h-4v8c2 0 4-2 4-5Z" fill-rule="evenodd"/>',
-}
-
-
-def stat(x, y, icon, number, label):
-    return (f'<g transform="translate({x} {y})">{ICONS[icon]}</g>'
-            f'<text x="{x + 56}" y="{y + 22}" class="num">{number}</text>'
-            f'<text x="{x + 57}" y="{y + 46}" class="lbl">{label}</text>')
-
-
-def grid(days, x0, y0, cell, gap, peak, streak_len):
-    parts, prev_month = [], None
-    # Pad so the first column starts on Sunday.
+def blocks(days, layout):
+    """Split days into calendar blocks: [(x0, y0, [slot or None ...])], each block in whole weeks."""
     pad = (days[0][0].weekday() + 1) % 7
-    seq = [None] * pad + days
-    streak_from = len(days) - streak_len - (0 if days[-1][1] else 1)
-    for i, item in enumerate(seq):
-        col, row = divmod(i, 7)
-        x, y = x0 + col * (cell + gap), y0 + row * (cell + gap)
-        if item is None:
-            continue
-        d, n = item
-        if (row == 0 or i == pad) and d.month != prev_month:
-            # Label a month at the first column it fills; skip a partial first column.
-            if prev_month is not None or d.day <= 7:
-                parts.append(f'<text x="{x}" y="{y0 - 10}" class="mon">{MONTHS[d.month - 1]}</text>')
-            prev_month = d.month
-        idx = i - pad
-        hot = streak_len and idx >= streak_from and n
-        stroke = ' class="run" stroke="#ffffff" stroke-width="1.6"' if hot else ''
-        parts.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="3" fill="{LEVELS[level(n, peak)]}"{stroke}><title>{d}: {n}</title></rect>')
-    return parts
-
-
-def legend(x, y):
-    parts = [f'<text x="{x}" y="{y + 11}" class="mon">Less</text>']
-    for i, c in enumerate(LEVELS):
-        parts.append(f'<rect x="{x + 42 + i * 18}" y="{y}" width="13" height="13" rx="3" fill="{c}"/>')
-    parts.append(f'<text x="{x + 42 + 5 * 18 + 6}" y="{y + 11}" class="mon">More</text>')
-    return parts
+    slots = [None] * pad + list(enumerate(days))
+    slots += [None] * (-len(slots) % 7)
+    if len(layout) == 1:
+        return [(layout[0][0], layout[0][1], slots)]
+    cut = (len(slots) // 7 // 2) * 7
+    return [(layout[0][0], layout[0][1], slots[:cut]), (layout[1][0], layout[1][1], slots[cut:])]
 
 
 def render(days, mobile):
@@ -98,47 +66,126 @@ def render(days, mobile):
     total, active = sum(counts), sum(1 for n in counts if n)
     current, best = streaks(counts)
     peak = sorted(counts)[int(len(counts) * .97)] or 1
-    w, h = (646, 640) if mobile else (1200, 372)
+    streak_from = len(days) - current - (0 if counts[-1] else 1)
+    cell, gap = (17, 4) if mobile else (16, 4)
+    pitch = cell + gap
+    w, h = (646, 640) if mobile else (1200, 400)
+    layout = [(44, 262), (44, 450)] if mobile else [(64, 178)]
+
+    parts, keyframes, path = [], [], []
+    order = 0
+    cells = []
+    for bx, by, slots in blocks(days, layout):
+        first = True
+        cols = len(slots) // 7
+        prev_month = None
+        for c in range(cols):
+            col_days = [s for s in slots[c * 7:(c + 1) * 7] if s]
+            if col_days:
+                m = col_days[0][1][0].month
+                if m != prev_month and (prev_month is not None or col_days[0][1][0].day <= 7):
+                    parts.append(f'<text x="{bx + c * pitch}" y="{by - 12}" class="mon">{MONTHS[m - 1]}</text>')
+                prev_month = m
+            rows = range(7) if c % 2 == 0 else range(6, -1, -1)
+            for r in rows:
+                x, y = bx + c * pitch, by + r * pitch
+                path.append(('M' if first else 'L', x + cell / 2, y + cell / 2))
+                first = False
+                cells.append((order, slots[c * 7 + r], x, y))
+                order += 1
+    path_d = ' '.join(f'{cmd}{x:.1f} {y:.1f}' for cmd, x, y in path)
+    n_steps = order - 1
+    travel_time = n_steps * STEP
+    loop = travel_time / TRAVEL
+
+    for k, slot, x, y in cells:
+        if slot is None:
+            continue
+        i, (d, n) = slot
+        lv = level(n, peak)
+        attrs = ''
+        if lv:
+            p = TRAVEL * k / n_steps * 100
+            keyframes.append(f'@keyframes e{k}{{0%,{p:.2f}%{{opacity:1}}{p + .4:.2f}%,97%{{opacity:.1}}100%{{opacity:1}}}}')
+            attrs = f' class="food" style="animation-name:e{k}"'
+        if current and i >= streak_from and n:
+            attrs += f' stroke="{ACCENT}" stroke-width="1.6"'
+        parts.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="3.5" fill="{LEVELS[lv]}"{attrs}/>')
+
+    # Snake: a head and a tapering body, each segment a phase-shifted copy of the same motion.
+    snake = []
+    seg_dt = STEP * .4
+    for j in range(16, -1, -1):
+        r = 7.4 if j == 0 else 6.8 - j * .25
+        opacity = 1 if j == 0 else 1 - j * .035
+        begin = 0 if j == 0 else -(loop - j * seg_dt)
+        rot = ' rotate="auto"' if j == 0 else ''
+        motion = (f'<animateMotion{rot} dur="{loop:.2f}s" begin="{begin:.2f}s" repeatCount="indefinite" calcMode="linear" '
+                  f'keyPoints="0;1;1" keyTimes="0;{TRAVEL};1" path="{path_d}"/>')
+        if j == 0:
+            snake.append(f'<g><circle r="{r}" fill="{ACCENT}"/><circle cx="2.5" cy="-2.5" r="1.6" fill="#0d1117"/>'
+                         f'<circle cx="2.5" cy="2.5" r="1.6" fill="#0d1117"/>{motion}</g>')
+        else:
+            snake.append(f'<circle r="{r:.1f}" fill="{ACCENT}" opacity="{opacity:.2f}">{motion}</circle>')
+
     desc = (f'{days[0][0]} to {days[-1][0]}. {total:,} contributions on {active} days. '
             f'Current streak: {current} days. Longest in this period: {best} days.')
-    parts = [f'''<svg id="still" xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-labelledby="title desc">
+    head = f'''<svg id="still" xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-labelledby="title desc">
 <title id="title">GitHub activity over the last year</title>
-<desc id="desc">{desc}</desc>
-<defs><linearGradient id="bg" x2="1" y2=".4"><stop stop-color="#0b0507"/><stop offset=".6" stop-color="#1c070c"/><stop offset="1" stop-color="#3b0a12"/></linearGradient></defs>
+<desc id="desc">{desc} A snake moves through the calendar eating contributions.</desc>
+<defs>
+<clipPath id="frame"><rect width="{w}" height="{h}" rx="18"/></clipPath>
+<linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0a0c10"/><stop offset=".6" stop-color="#11151b"/><stop offset="1" stop-color="#1b2027"/></linearGradient>
+<linearGradient id="gloss" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".09"/><stop offset=".5" stop-color="#fff" stop-opacity=".2"/><stop offset=".55" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="topgloss" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".07"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
 <style>
-text{{font-family:'Segoe UI',Inter,-apple-system,Helvetica,Arial,sans-serif;fill:#cbd5e1}}
-.num{{font-size:34px;font-weight:700;fill:#f8fafc;letter-spacing:-.5px}}
-.lbl{{font-size:16px;fill:#d6b4b4}}
-.mon{{font-family:ui-monospace,Consolas,'Liberation Mono',monospace;font-size:13px;fill:#b08b8b}}
-.cap{{font-family:ui-monospace,Consolas,'Liberation Mono',monospace;font-size:14px;fill:#facc15;letter-spacing:2px}}
-@keyframes pulse{{50%{{stroke-opacity:.25}}}}
-@keyframes flick{{0%,100%{{transform:scale(1)}} 50%{{transform:scale(.94,1.08)}}}}
-@media (prefers-reduced-motion:no-preference){{.run{{animation:pulse 2.2s ease-in-out infinite}} .flame{{transform-origin:20px 38px;animation:flick 1.3s ease-in-out infinite}}}}
+text{{font-family:'Segoe UI',Inter,-apple-system,Helvetica,Arial,sans-serif;fill:#c9d1d9}}
+.num{{font-size:36px;font-weight:700;fill:#f6f8fa;letter-spacing:-.5px}}
+.lbl{{font-size:15px;fill:#8b949e}}
+.mon{{font-family:ui-monospace,Consolas,'Liberation Mono',monospace;font-size:13px;fill:#6e7681}}
+@keyframes shine{{0%{{transform:translateX(-400px) skewX(-20deg)}} 40%,100%{{transform:translateX({w + 300}px) skewX(-20deg)}}}}
+{''.join(keyframes)}
+@media (prefers-reduced-motion:no-preference){{
+.food{{animation-duration:{loop:.2f}s;animation-timing-function:linear;animation-iteration-count:infinite}}
+.shine{{animation:shine 6s ease-in-out infinite}}
+}}
+@media (prefers-reduced-motion:reduce){{.snake,.shine{{display:none}}}}
+#still:target .snake,#still:target .shine{{display:none}}
 #still:target *{{animation:none !important}}
 </style>
-<rect width="{w}" height="{h}" rx="20" fill="url(#bg)"/>
-<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="20" fill="none" stroke="#fff" stroke-opacity=".08"/>''']
-    stats = [('commit', f'{total:,}', 'Contributions'), ('days', active, 'Active days'),
-             ('fire', current, 'Current streak'), ('trophy', best, 'Longest streak')]
+<g clip-path="url(#frame)">
+<rect width="{w}" height="{h}" fill="url(#bg)"/>'''
+
+    stats = [(f'{total:,}', 'Contributions'), (str(active), 'Active days'),
+             (str(current), 'Current streak'), (str(best), 'Longest streak')]
+    top = []
     if not mobile:
-        for i, s in enumerate(stats):
-            parts.append(stat(52 + i * 282, 38, *s))
-        parts.append('<path d="M40 112h1120" stroke="#ffffff" stroke-opacity=".08"/>')
-        parts += grid(days, 64, 160, 16, 4, peak, current)
-        parts += legend(1000, 324)
-        parts.append(f'<text x="64" y="336" class="cap">HERO STATS · LAST 12 MONTHS · @{LOGIN.upper()}</text>')
+        for i, (num, lbl) in enumerate(stats):
+            x = 64 + i * 280
+            top.append(f'<text x="{x}" y="78" class="num">{num}</text><text x="{x + 1}" y="104" class="lbl">{lbl}</text>')
+            if i:
+                top.append(f'<path d="M{x - 34} 52v56" stroke="#fff" stroke-opacity=".08"/>')
+        top.append('<path d="M40 138h1120" stroke="#fff" stroke-opacity=".07"/>')
+        legend_y = 352
     else:
-        for i, s in enumerate(stats):
-            parts.append(stat(40 + (i % 2) * 300, 36 + (i // 2) * 84, *s))
-        parts.append('<path d="M32 200h582" stroke="#ffffff" stroke-opacity=".08"/>')
-        half = len(days) // 2
-        half -= (half + (days[0][0].weekday() + 1) % 7) % 7  # split on a week boundary
-        parts += grid(days[:half], 44, 250, 17, 4, peak, 0)
-        parts += grid(days[half:], 44, 438, 17, 4, peak, current)
-        parts += legend(44, 600)
-        parts.append(f'<text x="{w - 44}" y="611" class="cap" text-anchor="end">LAST 12 MONTHS</text>')
-    parts.append('</svg>')
-    return '\n'.join(parts)
+        for i, (num, lbl) in enumerate(stats):
+            x, y = 44 + (i % 2) * 300, 72 + (i // 2) * 84
+            top.append(f'<text x="{x}" y="{y}" class="num">{num}</text><text x="{x + 1}" y="{y + 26}" class="lbl">{lbl}</text>')
+        top.append('<path d="M32 214h582" stroke="#fff" stroke-opacity=".07"/>')
+        legend_y = 600
+    lx = w - 44 - (42 + 5 * 18 + 40)
+    legend = [f'<text x="{lx}" y="{legend_y + 11}" class="mon">Less</text>']
+    legend += [f'<rect x="{lx + 42 + i * 18}" y="{legend_y}" width="13" height="13" rx="3" fill="{c}"/>' for i, c in enumerate(LEVELS)]
+    legend.append(f'<text x="{lx + 42 + 5 * 18 + 6}" y="{legend_y + 11}" class="mon">More</text>')
+
+    tail = [f'<g class="snake">{"".join(snake)}</g>',
+            f'<rect width="{w}" height="{h}" fill="url(#topgloss)"/>',
+            f'<rect class="shine" x="0" y="-40" width="240" height="{h + 80}" fill="url(#gloss)" transform="translate(-400 0) skewX(-20)"/>',
+            '</g>',
+            f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="18" fill="none" stroke="#fff" stroke-opacity=".12"/>',
+            '</svg>']
+    return '\n'.join([head, *top, *parts, *legend, *tail])
 
 
 if __name__ == '__main__':

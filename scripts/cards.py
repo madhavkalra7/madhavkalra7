@@ -20,50 +20,45 @@ CHROME = os.getenv('CHROME') or next((p for p in (
     '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome') if Path(p).exists()), 'chrome')
 
 PROJECTS = [
-    dict(key='genetix', kicker='AI website builder', title='Genetix', accent='#f87171', glow='#dc2626', issue=1,
+    dict(key='genetix', title='Genetix',
          desc='Describe a website in plain English. Genetix writes the code, runs it in a cloud sandbox and shows a live preview you refine by chatting.',
          chips=['Next.js', 'tRPC', 'E2B']),
-    dict(key='evidence', kicker='Forensic RAG', title='EvidenceAI', accent='#facc15', glow='#b91c1c', issue=2,
+    dict(key='evidence', title='EvidenceAI',
          desc='Upload incident reports and crime-scene photos, then ask questions. Every answer is grounded in the case evidence.',
          chips=['Python', 'ChromaDB', 'Groq']),
-    dict(key='casino', kicker='Real-time multiplayer', title='Card Casino', accent='#fb923c', glow='#ea580c', issue=3,
+    dict(key='casino', title='Card Casino',
          desc='Traditional Indian 52-card games like Dukki Bazaar, played live with friends. Private tables, voice chat, rankings and an Android app.',
          chips=['Next.js', 'Socket.IO', 'WebRTC']),
-    dict(key='civicpulse', kicker='Civic tech', title='CivicPulse', accent='#60a5fa', glow='#1d4ed8', issue=4,
+    dict(key='civicpulse', title='CivicPulse',
          desc='Citizens photograph a street problem and the city gets a prioritised work queue. I built the typed API client and the live API tests.',
          chips=['FastAPI', 'PostGIS', 'Next.js']),
 ]
 
-STACK = [('Python', 'python', '#3776AB'), ('TypeScript', 'typescript', '#3178C6'), ('JavaScript', 'javascript', '#F7DF1E'),
-         ('C++', 'cplusplus', '#00599C'), ('React', 'react', '#61DAFB'), ('Next.js', 'nextdotjs', '#FFFFFF'),
-         ('Node.js', 'nodedotjs', '#5FA04E'), ('FastAPI', 'fastapi', '#009688'), ('Tailwind CSS', 'tailwindcss', '#06B6D4'),
-         ('PostgreSQL', 'postgresql', '#4169E1'), ('MongoDB', 'mongodb', '#47A248'), ('LangChain', 'langchain', '#1C9C8C')]
+STACK = [('Python', 'python'), ('TypeScript', 'typescript'), ('JavaScript', 'javascript'), ('C++', 'cplusplus'),
+         ('React', 'react'), ('Next.js', 'nextdotjs'), ('Node.js', 'nodedotjs'), ('FastAPI', 'fastapi'),
+         ('Tailwind CSS', 'tailwindcss'), ('PostgreSQL', 'postgresql'), ('MongoDB', 'mongodb'), ('LangChain', 'langchain')]
 
-FONTS = '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&family=Anton&family=Bangers&display=block" rel="stylesheet">'
-BASE = '''*{margin:0;box-sizing:border-box}html,body{background:transparent}
-body{font-family:Inter,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
-.card{position:relative;overflow:hidden;border-radius:16px;color:#f8fafc;
- background:radial-gradient(120% 140% at 100% 100%,var(--glow) 0%,transparent 55%),linear-gradient(115deg,#0b0507 0%,#1a070b 55%,#2a0a10 100%);
- box-shadow:inset 0 0 0 3px #000,inset 0 0 0 4px rgba(255,255,255,.14)}
-.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,170,160,.16) 1.6px,transparent 1.8px);background-size:10px 10px;
- -webkit-mask-image:linear-gradient(100deg,transparent 35%,#000 75%)}
-.kicker{display:inline-block;font-family:Bangers,'Comic Sans MS',cursive;letter-spacing:.06em;color:#111;background:#fde047;border:2px solid #000;box-shadow:3px 3px 0 #000;transform:rotate(-1.5deg)}
-.kicker b{color:#dc2626;font-weight:400}
-.title{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:1;text-shadow:3px 3px 0 #000}
-.title span{color:var(--accent);font-weight:500;margin-left:.15em}
-.desc{color:#cbd5e1;line-height:1.5}
-.chips{display:flex;gap:10px}
-.chip{font-family:'JetBrains Mono',monospace;font-weight:500;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);
- background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:7px}
-.browser{position:absolute;border-radius:10px 10px 0 0;overflow:hidden;background:#0b0507;border:3px solid #000;
- box-shadow:6px 6px 0 rgba(0,0,0,.6),0 30px 60px rgba(0,0,0,.5)}
-.bar{height:22px;display:flex;align-items:center;gap:6px;padding-left:12px;background:#1f0b10}
-.bar i{width:8px;height:8px;border-radius:50%;display:block}
-.browser img{display:block;width:100%}
-.spark{position:absolute;color:var(--accent);font-size:18px}
-.burst{position:absolute;z-index:3;display:grid;place-items:center;font-family:Bangers,Impact,sans-serif;color:#dc2626;background:#facc15;-webkit-text-stroke:.6px #000;
- clip-path:polygon(50% 0,61% 22%,85% 8%,78% 34%,100% 40%,80% 56%,95% 80%,68% 74%,62% 100%,48% 80%,30% 98%,28% 74%,3% 82%,18% 58%,0 40%,22% 32%,14% 8%,38% 22%);transform:rotate(-10deg)}
-'''
+ACCENT = '#f0b58c'  # warm skin tone from the profile picture; everything else is black, white and grey
+FONTS = '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=block" rel="stylesheet">'
+BASE = f"""*{{margin:0;box-sizing:border-box}}html,body{{background:transparent}}
+body{{font-family:Inter,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}}
+.card{{position:relative;overflow:hidden;border-radius:16px;color:#f6f8fa;
+ background:radial-gradient(90% 120% at 100% 0%,rgba(255,255,255,.07),transparent 60%),linear-gradient(135deg,#0a0c10 0%,#11151b 60%,#1b2027 100%);
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}}
+.card::after{{content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 40%),
+ linear-gradient(115deg,transparent 30%,rgba(255,255,255,.07) 44%,rgba(255,255,255,.13) 47%,rgba(255,255,255,.07) 50%,transparent 64%)}}
+.title{{font-weight:700;letter-spacing:-.035em;line-height:1}}
+.title span{{color:{ACCENT};font-weight:400;margin-left:.2em;font-size:.7em;vertical-align:.12em}}
+.desc{{color:#9198a1;line-height:1.55}}
+.chips{{display:flex;gap:8px}}
+.chip{{font-family:'JetBrains Mono',monospace;font-weight:500;color:#d1d7e0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:999px}}
+.browser{{position:absolute;border-radius:12px 12px 0 0;overflow:hidden;background:#0d1117;
+ box-shadow:0 0 0 1px rgba(255,255,255,.14),0 30px 60px rgba(0,0,0,.55)}}
+.bar{{height:22px;display:flex;align-items:center;gap:6px;padding-left:12px;background:#161b22}}
+.bar i{{width:8px;height:8px;border-radius:50%;display:block;background:#3d444d}}
+.browser img{{display:block;width:100%}}
+"""
 
 
 def page(body, css, w, h):
@@ -77,37 +72,34 @@ def b64(path):
 def card(p, mobile):
     chips = ''.join(f'<div class="chip">{c}</div>' for c in p['chips'])
     shot = b64(SHOTS / f"{p['key']}.png")
-    browser = f'<div class="browser"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#4ade80"></i></div><img src="{shot}"></div>'
-    text = (f'<div class="text"><div class="kicker"><b>ISSUE #{p["issue"]:02d}</b> · {p["kicker"].upper()}</div><div class="title">{p["title"]}<span>↗</span></div>'
+    browser = f'<div class="browser"><div class="bar"><i></i><i></i><i></i></div><img src="{shot}"></div>'
+    text = (f'<div class="text"><div class="title">{p["title"]}<span>↗</span></div>'
             f'<div class="desc">{p["desc"]}</div><div class="chips">{chips}</div></div>')
-    style = f'style="--accent:{p["accent"]};--glow:{p["glow"]}88"'
-    sparks = '<div class="burst" style="left:346px;top:6px;width:66px;height:58px;font-size:19px">POW!</div>'
     if not mobile:
         w, h = 810, 268
-        css = '''.card{width:810px;height:268px}.text{position:absolute;left:34px;top:36px;width:350px}
-.kicker{font-size:15px;padding:3px 9px;margin-bottom:14px}.title{font-size:48px;margin-bottom:12px}.desc{font-size:15px;margin-bottom:18px}
-.chip{font-size:13px;padding:6px 10px}.browser{left:402px;top:34px;width:378px}'''
+        css = """.card{width:810px;height:268px}.text{position:absolute;left:36px;top:0;bottom:0;width:340px;display:flex;flex-direction:column;justify-content:center}
+.title{font-size:40px;margin-bottom:14px}.desc{font-size:15px;margin-bottom:20px}
+.chip{font-size:12px;padding:5px 12px}.browser{left:404px;top:36px;width:376px}"""
     else:
-        w, h = 400, 480
-        css = '''.card{width:400px;height:480px}.text{position:absolute;left:26px;top:28px;right:26px}
-.kicker{font-size:14px;padding:3px 8px;margin-bottom:12px}.title{font-size:40px;margin-bottom:10px}.desc{font-size:15px;margin-bottom:16px}
-.chip{font-size:12px;padding:5px 9px}.browser{left:26px;right:26px;top:290px}'''
-        sparks = '<div class="burst" style="right:14px;top:268px;width:64px;height:56px;font-size:17px">POW!</div>'
-    return page(f'<div class="card" {style}><div class="dots"></div>{sparks}{text}{browser}</div>', css, w, h)
+        w, h = 400, 470
+        css = """.card{width:400px;height:470px}.text{position:absolute;left:28px;top:32px;right:28px}
+.title{font-size:34px;margin-bottom:12px}.desc{font-size:15px;margin-bottom:18px}
+.chip{font-size:12px;padding:5px 11px}.browser{left:28px;right:28px;top:262px}"""
+    return page(f'<div class="card">{text}{browser}</div>', css, w, h)
 
 
 def stack(mobile):
     cols = 4 if mobile else 6
     w = 400 if mobile else 810
     rows = -(-len(STACK) // cols)
-    h = rows * (92 if mobile else 86) + 24
+    h = rows * (88 if mobile else 84) + 32
     items = []
-    for name, slug, color in STACK:
-        svg = (ICONS / f'{slug}.svg').read_text(encoding='utf-8').replace('<svg ', f'<svg fill="{color}" ')
+    for name, slug in STACK:
+        svg = (ICONS / f'{slug}.svg').read_text(encoding='utf-8').replace('<svg ', '<svg fill="#e6edf3" ')
         items.append(f'<div class="it"><div class="ic">{svg}</div><div>{name}</div></div>')
-    css = f'''.card{{width:{w}px;height:{h}px;--glow:#b91c1c66;display:grid;grid-template-columns:repeat({cols},1fr);padding:12px 8px;align-content:center}}
-.it{{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;height:{86 if mobile else 80}px;font-weight:600;font-size:{12 if mobile else 14}px;color:#e2e8f0}}
-.ic svg{{width:{30 if mobile else 34}px;height:{30 if mobile else 34}px;display:block}}'''
+    css = f""".card{{width:{w}px;height:{h}px;display:grid;grid-template-columns:repeat({cols},1fr);padding:16px 8px;align-content:center}}
+.it{{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:{84 if mobile else 80}px;font-weight:500;font-size:{12 if mobile else 13}px;color:#9198a1}}
+.ic svg{{width:{28 if mobile else 30}px;height:{28 if mobile else 30}px;display:block}}"""
     return page(f'<div class="card">{"".join(items)}</div>', css, w, h), w, h
 
 
@@ -126,7 +118,7 @@ if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     for p in PROJECTS:
         shoot(card(p, False), p['key'], 810, 268)
-        shoot(card(p, True), p['key'] + '-mobile', 400, 480)
+        shoot(card(p, True), p['key'] + '-mobile', 400, 470)
     for mobile in (False, True):
         html, w, h = stack(mobile)
         shoot(html, 'tools-mobile' if mobile else 'tools', w, h)

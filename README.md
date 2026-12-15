@@ -18,11 +18,11 @@ I’m Madhav, a full-stack developer and CSE student. I build AI products: an ag
     <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/activity-mobile.svg#still">
     <source media="(prefers-reduced-motion: reduce)" srcset="./assets/activity.svg#still">
     <source media="(max-width: 600px)" srcset="./assets/activity-mobile.svg">
-    <img width="100%" src="./assets/activity.svg" alt="GitHub contributions over the last year, with active days, current streak and longest streak in that period. White outlines mark the current streak.">
+    <img width="100%" src="./assets/activity.svg" alt="GitHub contributions over the last year, with active days, current streak and longest streak in that period. A snake moves through the calendar eating contributions; outlined cells mark the current streak.">
   </picture>
 </a>
 
-## Selected missions
+## Projects
 
 <a href="https://github.com/madhavkalra7/Genetix---AI-Website-Builder">
   <picture>
@@ -52,7 +52,7 @@ I’m Madhav, a full-stack developer and CSE student. I build AI products: an ag
   </picture>
 </a>
 
-## My arsenal
+## Tech stack
 
 <picture>
   <source media="(max-width: 600px)" srcset="./assets/projects/tools-mobile.png">
