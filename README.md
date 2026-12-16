@@ -1,4 +1,4 @@
-<a href="https://madhav-s-portfolio-one.vercel.app">
+<a href="https://madhavkalra.vercel.app">
   <picture>
     <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="./assets/banner-mobile.svg#still">
     <source media="(prefers-reduced-motion: reduce)" srcset="./assets/banner.svg#still">
