@@ -8,7 +8,7 @@
 </a>
 
 <p align="center">
-  <a href="https://madhav-s-portfolio-one.vercel.app"><img src="./assets/portfolio.svg" height="32" alt="Portfolio"></a>
+  <a href="https://madhavkalra.vercel.app"><img src="./assets/portfolio.svg" height="32" alt="Portfolio"></a>
   <a href="https://linkedin.com/in/madhav-kalra"><img src="./assets/linkedin.svg" height="32" alt="LinkedIn"></a>
   <a href="https://twitter.com/madhavkalra_"><img src="./assets/x.svg" height="32" alt="X"></a>
 </p>
